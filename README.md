@@ -175,6 +175,14 @@ The guides are HTML (`staff-guide.html`, `manager-guide.html`, shared `manual.cs
 `make_quiz.py` so the questions and the answer key always match. Edit them, then print to PDF from Chrome
 (Letter, default margins, background graphics on).
 
+## Sample cocktail bar
+
+`python -m app.seed_bar` loads a sample cocktail bar instead of the juice bar (it overwrites `data/catalog.json`,
+like `python -m app.seed`): 14 cocktails, beers and wines poured by the ounce from bottles, kegs and cases,
+7 staff with closing shifts past midnight, a weekly count that shows over-pouring, and comps and breakage in the
+waste log. The bar brochure (`docs/brochure/Menu-Inventory-Brochure-Bars.pdf`) and the bar and nightclub game plan
+(`docs/launch/Bar-Nightclub-Game-Plan.pdf`) are built from it.
+
 ## Launch plan
 
 `docs/launch/Launch-Plan.pdf` is the founder's plan for going from here to paying customers: business basics,
@@ -193,6 +201,6 @@ opening that file in Chrome and choosing Print → Save as PDF (Letter, margins 
 ```bash
 python -m unittest discover tests
 ```
-40 automated checks cover weather and traffic, delivery-app orders, costing, yields, allergens, price-change tracking, sales, receiving, counts, waste,
+41 automated checks cover weather and traffic, delivery-app orders, costing, yields, allergens, price-change tracking, sales, receiving, counts, waste,
 the POS import, scheduling, the Excel round trip, passwords and lockout, and the web server's role and CSRF
 rules. They run against a throwaway folder and never touch your data.

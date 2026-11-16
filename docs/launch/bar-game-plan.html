@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bar &amp; Nightclub Game Plan · Menu &amp; Inventory</title>
+<link rel="stylesheet" href="../manuals/manual.css">
+<style>
+  :root { --doc-title: "Menu & Inventory · Bar & nightclub game plan"; }
+  .pri { display: inline-block; font-weight: 800; font-size: 8pt; border-radius: 4px; padding: 0 5px; color: #fff; }
+  .p1 { background: #b3261e; } .p2 { background: #9a5b12; } .p3 { background: #5d6b64; }
+  .yes { color: #1f5a40; font-weight: 700; } .part { color: #9a5b12; font-weight: 700; } .no { color: #b3261e; font-weight: 700; }
+  td.c { text-align: center; white-space: nowrap; }
+  .script td:first-child { width: 11%; font-weight: 650; color: var(--green); white-space: nowrap; }
+  .script td:nth-child(2) { width: 27%; }
+  code { font: 8.8pt "JetBrains Mono", monospace; background: #f1f4f2; padding: 0 3px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="brand"><span class="mark">M</span> Menu &amp; Inventory</div>
+  <h1>Bar &amp; nightclub game plan</h1>
+  <p>How to take the system from juice bars to bars, pubs, cocktail lounges and small clubs: what already works, where a bar
+    is different, what to build first, and how to sell and pilot it.</p>
+</div>
+
+<section>
+  <h2>The short version</h2>
+  <ul>
+    <li><b>Most of it already works for a bar.</b> Recipes by the ounce give pour cost per drink; counts against sales show shrink in dollars;
+      the waste log covers comps, shift drinks and breakage; ordering, receiving, scheduling past midnight, logins and Excel all carry over.</li>
+    <li><b>The pitch changes.</b> A juice bar buys "know your costs". A bar buys <b>"find the liquor that's walking out the door"</b>:
+      over-pouring, free drinks and theft. The weekly count and variance report are the headline.</li>
+    <li><b>Build three things before pitching bars:</b> a business day that runs past midnight, partial-bottle counting in tenths,
+      and opening/closing/cleaning checklists. (Checklists aren't in the app yet, for juice bars either.)</li>
+    <li><b>Pilot with one neighborhood or cocktail bar for six weeks</b>, measuring pour cost and shrink before and after, then
+      take the results to the next bars.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">1</span>What already works in a bar</h2>
+  <p>A sample cocktail bar is built in (<code>python -m app.seed_bar</code>): 14 drinks, spirits and wine by the bottle, beer by the keg
+    and case, 7 staff with late shifts. Every screenshot in the bar brochure comes from it.</p>
+  <table>
+    <tr><th style="width:26%">Feature</th><th>What it means in a bar</th></tr>
+    <tr><td><b>Menu builder</b></td><td>Cocktail, draft, bottle and wine recipes by the fluid ounce. Cost per drink and <b>pour cost %</b> (the app calls it
+      ingredient cost %), flagged over the owner's target, with the price that hits it.</td></tr>
+    <tr><td><b>Ingredients</b></td><td>Spirits by the 750 ml or 1 L bottle (25.36 / 33.8 fl oz), kegs by size (a half barrel is 1,984 fl oz), cases of bottles,
+      bag-in-box mixers. <b>Usable yield</b> covers foam and line loss on kegs, so the true cost of a pint shows.</td></tr>
+    <tr><td><b>Counts &amp; variance</b></td><td>The core of the bar pitch: count bottles and kegs, compare with what sales say should be left, see the shortfall
+      in ounces, dollars and % of pours. Over-pouring, unrung drinks and theft show up here.</td></tr>
+    <tr><td><b>Waste log</b></td><td>Comps, shift drinks, remakes, spills, broken bottles and draft-line cleaning, each with its cost. Logged comps don't count as shrink.</td></tr>
+    <tr><td><b>Sales import</b></td><td>Bars mostly run Toast, Square, Clover or Lightspeed; item-sales exports load the same way.</td></tr>
+    <tr><td><b>Ordering &amp; receiving</b></td><td>Order lists by distributor; deliveries checked case by case, broken bottles recorded on arrival.</td></tr>
+    <tr><td><b>Schedule</b></td><td>Closing shifts past midnight already work (6pm–12:45am counts as 6.75 hours), plus door, barback and server cover, overtime and labor %.</td></tr>
+    <tr><td><b>Weather &amp; traffic</b></td><td>Drinks per hour against temperature and rain: patio and rooftop nights. Limited to hours before midnight for now (gap below).</td></tr>
+    <tr><td><b>Logins &amp; roles</b></td><td>Bartenders get staff access (sales, counts, waste, receiving, schedule) without seeing other people's pay rates or changing costs.</td></tr>
+    <tr><td><b>Delivery-app orders</b></td><td>Usually <b>leave this off</b> for bars: alcohol delivery is restricted and varies by state. Useful only for a bar's food orders.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Where a bar is different</h2>
+  <table>
+    <tr><th style="width:23%">Nuance</th><th>Why it matters</th><th style="width:15%" class="c">App today</th></tr>
+    <tr><td><b>Pour cost &amp; free-pouring</b></td><td>Liquor is the margin. An extra quarter ounce in every pour adds up fast. Owners know their target pour cost
+      (many aim for roughly the high teens to mid twenties percent; ask each owner).</td><td class="c"><span class="yes">Yes</span></td></tr>
+    <tr><td><b>Partial bottles</b></td><td>Bars count open bottles in tenths ("0.3 of a bottle") or by weighing them. Typing fluid ounces works but is slow and error-prone.</td>
+      <td class="c"><span class="part">Partly</span> (oz only)</td></tr>
+    <tr><td><b>Shrink</b></td><td>Over-pouring, drinks given away, unrung sales, theft. The weekly count is how bars find it; that's the strongest reason to buy.</td><td class="c"><span class="yes">Yes</span></td></tr>
+    <tr><td><b>Comps &amp; promotions</b></td><td>Happy hour prices, drink specials, industry nights, comps by bartender. Owners want comps visible per person.</td>
+      <td class="c"><span class="part">Partly</span> (waste log)</td></tr>
+    <tr><td><b>Kegs &amp; draft lines</b></td><td>Yield loss from foam and line cleaning; kegs tapped and kicked; deposits on empties.</td><td class="c"><span class="part">Partly</span> (yield)</td></tr>
+    <tr><td><b>Late nights</b></td><td>Open until 1, 2 or later. Saturday's 1am sales belong to Saturday night, not Sunday.</td><td class="c"><span class="no">Gap</span></td></tr>
+    <tr><td><b>Opening, closing &amp; cleaning</b></td><td>Checklists for setting up and breaking down the bar, cleaning duties, ice wells, draft lines, health inspections.</td><td class="c"><span class="no">Not built</span></td></tr>
+    <tr><td><b>Distributors</b></td><td>Alcohol usually goes through licensed distributors on fixed delivery days, with case minimums; some states limit credit or set prices.</td>
+      <td class="c"><span class="yes">Mostly</span></td></tr>
+    <tr><td><b>Responsible service</b></td><td>Staff often need alcohol-server certification (names vary by state) that expires; owners must keep records.</td><td class="c"><span class="no">Gap</span></td></tr>
+    <tr><td><b>Door, cover &amp; capacity</b></td><td>Cover charges, headcount against legal capacity, guest lists, promoters. Big for clubs, minor for neighborhood bars.</td><td class="c"><span class="no">Gap</span></td></tr>
+    <tr><td><b>Incidents</b></td><td>Refused service, ejections, injuries: owners and insurers want a dated record.</td><td class="c"><span class="no">Gap</span></td></tr>
+    <tr><td><b>Events</b></td><td>Live music, sports, trivia drive traffic more than weather. Traffic analysis should know about them.</td><td class="c"><span class="no">Gap</span></td></tr>
+    <tr><td><b>Tabs, tips &amp; ID checks</b></td><td>Handled by the till (tabs, tips) and ID scanners. <b>Leave these to those systems</b>; don't compete.</td><td class="c">Out of scope</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="num">3</span>What to build, in order</h2>
+  <table>
+    <tr><th class="c" style="width:8%">Priority</th><th style="width:24%">Build</th><th>What it does</th><th class="c" style="width:8%">Size</th></tr>
+    <tr><td class="c"><span class="pri p1">1</span></td><td><b>Business day past midnight</b></td><td>A "day ends at" setting (e.g. 4am): late sales, waste and counts belong to the night before; opening hours like 4pm–2am in Weather &amp; Traffic.</td><td class="c">Medium</td></tr>
+    <tr><td class="c"><span class="pri p1">1</span></td><td><b>Partial-bottle counting</b></td><td>Count in bottles and tenths (or by weight against an empty-bottle weight) and convert to ounces; a count sheet in shelf order on a phone.</td><td class="c">Medium</td></tr>
+    <tr><td class="c"><span class="pri p1">1</span></td><td><b>Opening, closing &amp; cleaning checklists</b></td><td>Daily and weekly task lists per role, ticked off with name and time, missed items flagged; for juice bars too.</td><td class="c">Medium</td></tr>
+    <tr><td class="c"><span class="pri p2">2</span></td><td><b>Comps &amp; voids by bartender</b></td><td>A report of comps and remakes per person and per night, from the waste log and till imports.</td><td class="c">Small</td></tr>
+    <tr><td class="c"><span class="pri p2">2</span></td><td><b>Happy hour &amp; specials</b></td><td>Price periods per drink, so pour cost and revenue reflect the price actually charged at that hour.</td><td class="c">Small</td></tr>
+    <tr><td class="c"><span class="pri p2">2</span></td><td><b>Kegs &amp; draft lines</b></td><td>Keg tapped / kicked log, line-cleaning schedule, empty-keg deposits.</td><td class="c">Small</td></tr>
+    <tr><td class="c"><span class="pri p2">2</span></td><td><b>Staff certifications</b></td><td>Alcohol-server and food-handler certificates with expiry dates on each employee; warnings before they lapse; no scheduling an expired server.</td><td class="c">Small</td></tr>
+    <tr><td class="c"><span class="pri p3">3</span></td><td><b>Incident log</b></td><td>Dated entries with who, what, witnesses; manager-only.</td><td class="c">Small</td></tr>
+    <tr><td class="c"><span class="pri p3">3</span></td><td><b>Events calendar</b></td><td>Mark live music, sports and promotions; traffic analysis and forecasts take them into account.</td><td class="c">Medium</td></tr>
+    <tr><td class="c"><span class="pri p3">3</span></td><td><b>Door count &amp; cover</b></td><td>Headcount in and out against capacity, cover charges per night. Mainly for clubs.</td><td class="c">Medium</td></tr>
+  </table>
+  <p class="lead">Priority 1 is needed before the first bar pilot; priority 2 during it; priority 3 when clubs become a target.</p>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Legal and compliance cautions</h2>
+  <ul>
+    <li><b>Alcohol law differs by state and city:</b> licensing, hours, distributor rules, happy-hour limits, record keeping. The app helps
+      keep records; it doesn't make a bar compliant. Say so in the service agreement.</li>
+    <li><b>Don't claim the app prevents over-serving or checks IDs.</b> It doesn't. Training, ID checks and refusing service stay the licensee's job.</li>
+    <li><b>Keep delivery-app ordering off for alcohol</b> unless the bar confirms it's allowed where they are.</li>
+    <li><b>Staff data is more sensitive in bars</b> (incident reports, certifications): keep those manager-only when built.</li>
+    <li>Have the service agreement and privacy notice reviewed once with bar customers in mind. This plan is not legal advice.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Who to sell to, and how</h2>
+  <h3>Best first customers</h3>
+  <ul>
+    <li><b>Neighborhood bars, cocktail bars, brewpubs and pubs</b> with one or two locations, a manager who does the ordering, and a till that exports item sales.</li>
+    <li>Owners who already count (on paper or in a spreadsheet) or who suspect shrink. Leave large clubs until the priority 3 features exist.</li>
+  </ul>
+  <h3>When and whom</h3>
+  <ul>
+    <li>The <b>owner</b> decides; the <b>bar manager</b> runs it day to day and is often the champion. Meet both if you can.</li>
+    <li>Visit <b>mid-afternoon on a weekday</b>, before service. Never on a Friday or Saturday night.</li>
+  </ul>
+  <h3>The opener</h3>
+  <p>"How do you know your pour cost right now? When did you last count the back bar, and did it match what you sold?"
+    Most owners have a number in mind and a nagging feeling it's wrong. Offer to find out.</p>
+  <h3>The 10-minute bar demo</h3>
+  <table class="script">
+    <tr><th>Time</th><th>Show</th><th>Say (in your words)</th></tr>
+    <tr><td>0–1</td><td>Ask, don't show</td><td>"What's your pour cost target, and where do you think you really are?"</td></tr>
+    <tr><td>1–3</td><td>Menu: open the Negroni</td><td>"Here's what this drink costs at a 1 oz pour of each, and the price that hits your target."</td></tr>
+    <tr><td>3–5</td><td>Counts &amp; Waste: variance report</td><td>"Last week's count: bourbon was about 7% short of what sales explain. That's over-pouring or drinks walking out. Here's what it cost."</td></tr>
+    <tr><td>5–6</td><td>Waste log</td><td>"Comps, shift drinks and broken bottles go here with their cost, so you know which is which."</td></tr>
+    <tr><td>6–7</td><td>Record Sales / import</td><td>"Last night's sales come from your till each morning. Nobody types twice."</td></tr>
+    <tr><td>7–8</td><td>Procurement &amp; receiving</td><td>"Order lists by distributor; deliveries checked case by case, broken bottles recorded."</td></tr>
+    <tr><td>8–9</td><td>Schedule</td><td>"Closing shifts past midnight, door and barback, overtime flagged, labor against sales."</td></tr>
+    <tr><td>9–10</td><td>Close</td><td>"Give me six weeks: we count your top 20 bottles weekly and see what we find."</td></tr>
+  </table>
+  <div style="break-inside: avoid">
+  <h3>Objections</h3>
+  <table>
+    <tr><th style="width:32%">They say</th><th>You say</th></tr>
+    <tr><td>"I already use a bar inventory app."</td><td>Several exist (BevSpot, WISK, Partender, Backbar and others; check their current features and prices). "This adds your
+      schedule, deliveries and waste in one place, it's simple for a single bar, and your data stays yours in Excel."</td></tr>
+    <tr><td>"My bartenders won't use it."</td><td>"They only count once a week and log comps; sales come from the till. Each gets their own login, so it's quick and fair."</td></tr>
+    <tr><td>"My till does inventory."</td><td>"It tracks drinks sold. This tracks the ounces in each drink against what's on the shelf, and that gap is your shrink."</td></tr>
+    <tr><td>"Counting takes forever."</td><td>"Start with your top 20 bottles and your kegs: about 20 minutes a week." (Faster still once tenths counting is built.)</td></tr>
+    <tr><td>"Are you calling my staff thieves?"</td><td>"Most shrink is generous pours and unrecorded comps, not theft. The numbers show where to look; the conversation is yours."</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">6</span>The bar pilot</h2>
+  <ol class="steps">
+    <li><b>Baseline (week 0):</b> last month's liquor, beer and wine purchases ÷ the same month's drink sales = actual pour cost. Note the owner's target.</li>
+    <li><b>Set up:</b> load their drinks with real pour sizes, bottles and kegs with real costs; set the target; import a week of till sales; add staff.</li>
+    <li><b>First count:</b> top 20 bottles and all kegs, at the same time each week (after close or before opening).</li>
+    <li><b>Weeks 1–6:</b> weekly count, review the variance report with the bar manager, log comps and breakage, adjust pours or prices.</li>
+    <li><b>Result:</b> pour cost and dollars of shrink, week 1 against week 6, plus what changed. That becomes the bar case study.</li>
+  </ol>
+  <div class="note"><b>Keep the promise small</b> Promise the measurement, not the savings: "we'll show you exactly where your liquor goes". Any savings are the bar's work.</div>
+</section>
+
+<section>
+  <h2><span class="num">7</span>Next 90 days</h2>
+  <table>
+    <tr><th style="width:18%">When</th><th>What</th></tr>
+    <tr><td>Weeks 1–3</td><td>Build priority 1: business day past midnight, partial-bottle counting, opening/closing/cleaning checklists. Update the bar brochure to include them.</td></tr>
+    <tr><td>Week 3</td><td>Put the sample bar online as a second demo (e.g. <b>bar-demo.yourbrand.com</b>, from <code>python -m app.seed_bar</code>); practise the bar demo.</td></tr>
+    <tr><td>Weeks 4–5</td><td>Visit 10 neighborhood or cocktail bars; aim for 2 pilot conversations and 1 signed pilot.</td></tr>
+    <tr><td>Weeks 5–11</td><td>Run the six-week pilot; build priority 2 as the pilot asks for it.</td></tr>
+    <tr><td>Week 12</td><td>Write the bar case study; update the bar brochure and proposal with real numbers; train the salesperson on the bar demo.</td></tr>
+  </table>
+</section>
+
+<section class="card-ref">
+  <h2>Checklist</h2>
+  <div class="cols">
+    <div>
+      <h3>Product</h3>
+      <ul class="check">
+        <li>Business day past midnight</li>
+        <li>Partial-bottle counting (tenths / weight)</li>
+        <li>Opening, closing &amp; cleaning checklists</li>
+        <li>Delivery-app orders turned off for bar installs</li>
+        <li>Bar demo online with the sample bar</li>
+      </ul>
+      <h3>Paperwork</h3>
+      <ul class="check">
+        <li>Service agreement reviewed for bars (records, not compliance)</li>
+        <li>Pilot agreement for bars</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Sales</h3>
+      <ul class="check">
+        <li>Bar brochure printed with contact details</li>
+        <li>Bar demo script practised</li>
+        <li>List of 10 target bars</li>
+        <li>One pilot signed; baseline pour cost measured</li>
+        <li>Six weekly counts reviewed with the bar manager</li>
+        <li>Bar case study written</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

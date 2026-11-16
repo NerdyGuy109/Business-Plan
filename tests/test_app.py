@@ -303,6 +303,24 @@ class WeatherTests(unittest.TestCase):
                 weather.update_settings(self.s, bad)
 
 
+class SampleBarTests(unittest.TestCase):
+    def test_sample_bar_builds_with_pour_costs_shrink_and_late_shifts(self):
+        from app import seed_bar
+        s = Store(tempfile.mktemp(suffix=".json", dir=TMP))
+        seed_bar.build(s)
+        snap = s.snapshot()
+        negroni = item_named(s, "Negroni")
+        self.assertAlmostEqual(s.item_cost(negroni) / negroni["price"], 0.249, places=2)
+        lager = ing_named(s, "House Lager (keg)")
+        self.assertAlmostEqual(s.unit_cost(lager), 145 / (1984 * 0.9), places=5)
+        count = s.data["counts"][-1]
+        self.assertTrue(all(l["variance"] < 0 for l in count["lines"]))
+        self.assertTrue(any(sh["end"] < sh["start"] for sh in s.data["shifts"]))  # closing shifts past midnight
+        self.assertTrue(weather.analysis(s)["enough"])
+        self.assertGreater(len(s.data["waste"]), 3)
+        self.assertEqual(snap["settings"]["business_name"], "Sample Cocktail Bar")
+
+
 class ScheduleTests(unittest.TestCase):
     def test_overnight_shift_hours(self):
         self.assertEqual(shift_hours({"start": "22:00", "end": "06:00"}), 8)
