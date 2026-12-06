@@ -1,6 +1,6 @@
-# Bookshop website
+# Shop website: Vintage, Old, Cool
 
-A simple website for selling old books and book series, with no monthly fee, no database and no
+A simple website for selling curiosities, militaria, books and prints, homewares and ephemera, with no monthly fee, no database and no
 programming needed. It is three files:
 
 | File | What it is |
@@ -32,6 +32,13 @@ catalog (visitors can still choose "Everything, including sold"). Each book has 
 Photos are stored inside `catalog.js`, which keeps things simple for a catalog of up to about 150 books.
 For a bigger catalog, put photo files in an `images/` folder and list them on a book as
 `"photos": ["images/orchard-road-1.jpg"]` in `catalog.js`.
+
+## Selling militaria
+
+Payment services and marketplaces have rules on militaria. Stripe, PayPal and Square restrict weapons
+(including many blades and deactivated firearms) and ammunition, and eBay bans most items bearing Nazi
+symbols. Read the current rules of the payment service before making a payment link for such a piece; for
+restricted items use "Ask about this" and arrange payment in a way the law and the service allow.
 
 ## Taking payment
 

@@ -92,8 +92,8 @@ td input,td select{min-height:38px;padding:6px 8px;font-size:15px}
 
 <div class="cols" id="booksView">
   <aside class="list">
-    <button class="pri" id="add">+ Add a book</button>
-    <input id="find" type="search" placeholder="Find a book…" aria-label="Find a book">
+    <button class="pri" id="add">+ Add an item</button>
+    <input id="find" type="search" placeholder="Find an item…" aria-label="Find an item">
     <ul id="ul"></ul>
   </aside>
   <section class="panel" id="ed"></section>
@@ -125,7 +125,7 @@ const KEY = 'bookshopDraft';
 const CONDS = ['Fine', 'Near Fine', 'Very Good', 'Good', 'Fair', 'Poor'];
 // Rough value of each grade relative to Fine, for comparing a sold copy in another condition. Adjust to taste.
 const FACTOR = {'Fine': 1, 'Near Fine': .85, 'Very Good': .65, 'Good': .4, 'Fair': .2, 'Poor': .1};
-const PUBLIC = ['id','title','author','series','setCount','year','publisher','edition','binding','jacket','condition','category','price','status','payLink','description','spine','photos'];
+const PUBLIC = ['id','title','author','series','setCount','year','publisher','edition','binding','jacket','material','size','condition','category','price','status','payLink','description','spine','photos'];
 const SHOPKEYS = ['name','tagline','about','email','phone','location','currency','shipping','returns'];
 
 let data, sel = null;
@@ -141,7 +141,7 @@ function showNotice(msg, offerReset) {
 function save() { data._saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { showNotice('This browser could not keep a draft (photos may be too large). Download a private backup now so nothing is lost.'); } }
 function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 2200); }
 const money = n => isFinite(n) ? new Intl.NumberFormat(undefined, {style: 'currency', currency: data.currency || 'USD', maximumFractionDigits: 0}).format(n) : '—';
-const slug = s => String(s || 'book').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'book';
+const slug = s => String(s || 'item').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'book';
 const uniqueId = (base, self) => { let id = base, n = 2; while (data.books.some(b => b.id === id && b !== self)) id = base + '-' + n++; return id; };
 const cur = () => data.books.find(b => b.id === sel);
 
@@ -149,7 +149,7 @@ function renderList() {
   const q = $('find').value.toLowerCase();
   $('ul').innerHTML = data.books.filter(b => !q || [b.title, b.author, b.series].join(' ').toLowerCase().includes(q)).map(b =>
     `<li><button data-sel="${esc(b.id)}" aria-current="${b.id === sel}"><span>${esc(b.title || 'Untitled')}</span><small>${esc([b.author, b.price !== '' && b.price != null ? money(+b.price) : 'no price', b.status].filter(Boolean).join(' · '))}</small></button></li>`).join('')
-    || '<li class="hint" style="padding:10px">No books yet. Add your first one.</li>';
+    || '<li class="hint" style="padding:10px">Nothing here yet. Add your first item.</li>';
 }
 
 const field = (k, label, type = 'text', cls = '') => `<label class="${cls}">${label}<input data-k="${k}" type="${type}" value="${esc(cur()[k])}"${type === 'number' ? ' min="0" step="any"' : ''}></label>`;
@@ -157,21 +157,22 @@ const pick = (k, label, opts) => `<label>${label}<select data-k="${k}">${opts.ma
 
 function renderEditor() {
   const b = cur();
-  if (!b) { $('ed').innerHTML = '<p class="hint">Choose a book on the left, or add a new one.</p>'; return; }
+  if (!b) { $('ed').innerHTML = '<p class="hint">Choose an item on the left, or add a new one.</p>'; return; }
   b.photos = b.photos || []; b.comps = b.comps || [];
   const q = encodeURIComponent([b.title, b.author].filter(Boolean).join(' '));
   $('ed').innerHTML = `
-  <fieldset><legend>The book</legend>
-    ${field('title', 'Title', 'text', 'wide')}${field('author', 'Author')}${field('series', 'Series (if part of one)')}
-    ${field('setCount', 'Volumes in this lot', 'number')}${field('year', 'Year(s)')}${field('publisher', 'Publisher')}
-    ${field('edition', 'Edition / printing', 'text', 'wide')}${field('binding', 'Binding')}${field('jacket', 'Dust jacket')}
-    ${pick('condition', 'Condition', CONDS)}${field('category', 'Category')}
+  <fieldset><legend>The item</legend>
+    ${field('title', 'Title', 'text', 'wide')}${field('author', 'Author / maker')}${field('series', 'Series (if part of one)')}
+    ${field('setCount', 'Volumes in this lot', 'number')}${field('year', 'Year(s) or era')}${field('publisher', 'Publisher')}
+    ${field('edition', 'Edition / printing (books)', 'text', 'wide')}${field('binding', 'Binding (books)')}${field('jacket', 'Dust jacket (books)')}
+    ${field('material', 'Material')}${field('size', 'Size')}
+    ${pick('condition', 'Condition', CONDS)}<label>Category<input data-k="category" list="catlist" value="${esc(cur().category)}"><datalist id="catlist">${['Curiosities','Militaria','Books','Prints','Homewares','Ephemera'].map(c => `<option value="${c}">`).join('')}</datalist></label>
     <label class="wide">Description (flaws included)<textarea data-k="description">${esc(b.description)}</textarea></label>
   </fieldset>
   <fieldset><legend>Photos</legend>
     <div class="photos wide" style="grid-column:1/-1">${b.photos.map((p, i) => `<div class="ph"><img src="${esc(p)}" alt="Photo ${i + 1}"><div class="pbar"><button data-mv="${i}" aria-label="Move earlier">◀</button><button data-rm="${i}" aria-label="Remove photo">✕</button></div></div>`).join('')}
       <label class="drop" id="drop">Add photos<br>(or drop them here)<input type="file" id="pf" accept="image/*" multiple hidden></label></div>
-    <p class="hint" style="grid-column:1/-1">The first photo is the cover. Show the spine, title page, copyright page (it proves the edition) and every flaw. Photos are shrunk to about 60&nbsp;KB each.</p>
+    <p class="hint" style="grid-column:1/-1">The first photo is the cover. Show the whole piece, any maker's marks or labels, and every flaw. For books: spine, title page and copyright page (it proves the edition). Photos are shrunk to about 60&nbsp;KB each.</p>
   </fieldset>
   <fieldset><legend>Price and sale</legend>
     ${field('price', 'Price (' + esc(data.currency || 'USD') + ')', 'number')}${pick('status', 'Status', ['available', 'on hold', 'sold'])}
@@ -182,9 +183,10 @@ function renderEditor() {
   <div class="private"><fieldset><legend>Price research (private: never on the website)</legend>
     <div class="links" style="grid-column:1/-1">
       <a target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1">eBay sold listings</a>
-      <a target="_blank" rel="noopener" href="https://www.abebooks.com/servlet/SearchResults?an=${encodeURIComponent(b.author || '')}&tn=${encodeURIComponent(b.title || '')}">AbeBooks</a>
-      <a target="_blank" rel="noopener" href="https://www.bookfinder.com/search/?keywords=${q}">BookFinder</a>
-      <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+first+edition+identification+points">How to spot the first edition</a>
+      <a target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1&_sacat=0&LH_Auction=1">eBay sold at auction</a>
+      <a target="_blank" rel="noopener" href="https://www.abebooks.com/servlet/SearchResults?an=${encodeURIComponent(b.author || '')}&tn=${encodeURIComponent(b.title || '')}">AbeBooks (books)</a>
+      <a target="_blank" rel="noopener" href="https://www.bookfinder.com/search/?keywords=${q}">BookFinder (books)</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+first+edition+identification+points">First edition points (books)</a>
     </div>
     <p class="hint" style="grid-column:1/-1">Add what similar copies actually sold for, including shipping. Sold prices count fully; asking prices on unsold listings count at 75%, because many never sell at that price.</p>
     <div style="grid-column:1/-1;overflow-x:auto"><table class="comps"><thead><tr><th>Where</th><th>Sold or asking</th><th class="num">Price</th><th>Their condition</th><th>Notes / link</th><th></th></tr></thead><tbody>
@@ -200,7 +202,7 @@ function renderEditor() {
     ${field('cost', 'What you paid', 'number')}${field('fees', 'Selling fees %', 'number')}
     <label class="wide">Private notes<textarea data-k="notes" placeholder="Where it came from, what to check, who asked about it">${esc(b.notes)}</textarea></label>
   </fieldset></div>
-  <div class="foot"><button class="danger" id="del">Delete this book</button><button id="dup">Duplicate as new</button></div>`;
+  <div class="foot"><button class="danger" id="del">Delete this item</button><button id="dup">Duplicate as new</button></div>`;
   renderSum();
 }
 
@@ -272,7 +274,7 @@ $('ed').addEventListener('dragover', e => { if (e.target.closest('#drop')) e.pre
 $('ed').addEventListener('drop', e => { if (e.target.closest('#drop')) { e.preventDefault(); addPhotos(e.dataTransfer.files); } });
 $('ul').addEventListener('click', e => { const t = e.target.closest('[data-sel]'); if (t) { sel = t.dataset.sel; renderAll(); } });
 $('find').addEventListener('input', renderList);
-$('add').onclick = () => { const id = uniqueId('new-book'); data.books.unshift({id, _autoId: true, title: '', author: '', condition: 'Very Good', status: 'available', price: '', spine: '#5b1a24', photos: [], comps: []}); sel = id; save(); renderAll(); document.querySelector('[data-k=title]').focus(); };
+$('add').onclick = () => { const id = uniqueId('new-item'); data.books.unshift({id, _autoId: true, title: '', author: '', condition: 'Very Good', status: 'available', price: '', spine: '#5b1a24', photos: [], comps: []}); sel = id; save(); renderAll(); document.querySelector('[data-k=title]').focus(); };
 
 // Shop details
 document.querySelectorAll('[data-s]').forEach(i => { i.value = data[i.dataset.s] || ''; i.addEventListener('input', () => { data[i.dataset.s] = i.value; save(); }); });
@@ -302,7 +304,7 @@ $('bakFile').onchange = async e => {
   e.target.value = '';
 };
 $('dlCsv').onclick = () => {
-  const cols = ['id','title','author','series','setCount','year','publisher','edition','binding','jacket','condition','category','price','status','cost','notes'];
+  const cols = ['id','title','author','series','setCount','year','publisher','edition','binding','jacket','material','size','condition','category','price','status','cost','notes'];
   const cell = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   download('bookshop-inventory-' + stamp() + '.csv', [cols.join(','), ...data.books.map(b => cols.map(c => cell(b[c])).join(','))].join('\n'), 'text/csv');
 };

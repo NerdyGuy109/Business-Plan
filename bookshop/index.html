@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bookshop</title>
+<title>Vintage, Old, Cool</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a quiet, trustworthy bookseller: specific about edition and condition, never salesy.
-   IDEA: the shop's own shelf. The catalog is drawn as book spines; pull one out to read its card.
+/* VOICE: a quiet, trustworthy dealer in old things: specific about age and condition, never salesy.
+   IDEA: the shop's own shelf. Every piece stands on it as a spine; pull one out to read its card.
    PICTURE: a full-width oak shelf of spines built from the catalog itself (width = volumes in the set).
    COLOUR and TYPE: oxblood binding cloth, gilt stamping, paper white; Libre Caslon for titles, Source Sans for facts.
    LAYOUT: shelf band, then a filterable catalog grid, then how to buy / shipping / returns, footer. */
@@ -47,6 +47,9 @@ nav.bar .links a:hover{color:#fff;text-decoration:underline}
 .spine:first-child{margin-left:auto}.spine:last-child{margin-right:auto}
 .spine.sold{filter:grayscale(.7) brightness(.75)}
 .plank{height:20px;max-width:1240px;margin:0 auto;background:linear-gradient(#8a6040,var(--oak) 45%,#4a301c);box-shadow:0 10px 18px rgba(0,0,0,.35);border-radius:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(201,155,60,.75);background:transparent;color:#f7efe4;font-weight:600;cursor:pointer}
+.chips button:hover,.chips button[aria-pressed=true]{background:var(--gilt);color:#24160a;border-color:var(--gilt)}
 .shelfnote{max-width:1240px;margin:10px auto 0;padding-bottom:22px;color:#e2c9b4;font-size:14px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 22px}
 .tools label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
@@ -107,14 +110,15 @@ dialog::backdrop{background:rgba(20,8,8,.6)}
 <body>
 <header class="top">
   <nav class="bar" aria-label="Main">
-    <a class="brand" href="#" id="brand">Bookshop</a>
+    <a class="brand" href="#" id="brand">Shop</a>
     <div class="links"><a href="#catalog">Catalog</a><a href="#buying">How to buy</a><a href="#shipping">Shipping</a><a href="#contact">Contact</a></div>
   </nav>
-  <div class="hero"><h1 id="tagline">Old books, first editions and complete series.</h1><p id="about"></p></div>
-  <div class="shelf" aria-label="Bookshelf: choose a spine to see the book">
+  <div class="hero"><h1 id="tagline">Old things, described honestly.</h1><p id="about"></p>
+    <div class="chips" id="chips" aria-label="Browse by kind"></div></div>
+  <div class="shelf" aria-label="The shelf: choose a spine to see that piece">
     <div class="spines" id="spines"></div>
     <div class="plank"></div>
-    <p class="shelfnote">Pull a book off the shelf to see its photos, edition and condition.</p>
+    <p class="shelfnote">Take something off the shelf to see its photos, age and condition.</p>
   </div>
 </header>
 
@@ -122,7 +126,7 @@ dialog::backdrop{background:rgba(20,8,8,.6)}
   <section class="band" id="catalog"><div class="wrap">
     <h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:18px">The catalog</h2>
     <div class="tools">
-      <label class="grow">Search<input id="q" type="search" placeholder="Title, author, series, publisher…" autocomplete="off"></label>
+      <label class="grow">Search<input id="q" type="search" placeholder="Name, maker, era, regiment, publisher…" autocomplete="off"></label>
       <label>Category<select id="cat"></select></label>
       <label>Show<select id="st"><option value="forsale">For sale</option><option value="all">Everything, including sold</option></select></label>
       <label>Sort<select id="sort"><option value="new">As listed</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="az">Title A–Z</option><option value="yr">Oldest first</option></select></label>
@@ -133,7 +137,7 @@ dialog::backdrop{background:rgba(20,8,8,.6)}
   </div></section>
 
   <section class="band info" id="buying"><div class="wrap info" style="border:0;padding:0">
-    <div><h2>How to buy</h2><p>Open a book and choose <b>Buy now</b> to pay securely by card. Where there is no Buy button, or to ask a question first, choose <b>Ask about this book</b> and we will reply with photos, a total and a payment link. Each book is one of a kind and is held for you as soon as you ask.</p></div>
+    <div><h2>How to buy</h2><p>Open any piece and choose <b>Buy now</b> to pay securely by card. Where there is no Buy button, or to ask a question first, choose <b>Ask about this</b> and we will reply with photos, a total and a payment link. Each piece is one of a kind and is held for you as soon as you ask.</p></div>
     <div id="shipping"><h2>Shipping</h2><p id="ship"></p></div>
     <div><h2>Returns</h2><p id="returns"></p></div>
   </div></section>
@@ -164,8 +168,8 @@ const safeImg = u => /^(data:image\/(png|jpe?g|webp|gif);|https:\/\/|images\/|\.
 const firstYear = b => parseInt(String(b.year || '').match(/\d{3,4}/)?.[0] || '9999', 10);
 
 // Shop details
-document.title = S.name || 'Bookshop';
-const parts = (S.name || 'Bookshop').split(' ');
+document.title = S.name || 'Shop';
+const parts = (S.name || 'Shop').split(' ');
 $('brand').innerHTML = esc(parts.slice(0, -1).join(' ')) + ' <b>' + esc(parts.at(-1)) + '</b>';
 $('tagline').textContent = S.tagline || '';
 $('about').textContent = S.about || '';
@@ -187,8 +191,10 @@ $('spines').innerHTML = books.map(b => {
 }).join('');
 
 // Filters
-const cats = [...new Set(books.map(b => b.category).filter(Boolean))].sort();
+const cats = [...new Set(books.map(b => b.category).filter(Boolean))]; // in catalog order
 $('cat').innerHTML = '<option value="">All</option>' + cats.map(c => `<option>${esc(c)}</option>`).join('');
+$('chips').innerHTML = cats.map(c => `<button data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+$('chips').addEventListener('click', e => { const t = e.target.closest('[data-cat]'); if (!t) return; $('cat').value = $('cat').value === t.dataset.cat ? '' : t.dataset.cat; render(); $('catalog').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
 try { const saved = JSON.parse(localStorage.getItem('shopFilters') || '{}'); for (const k of ['cat', 'st', 'sort']) if (saved[k] != null) $(k).value = saved[k]; } catch (e) {}
 
 const cover = (b, big) => {
@@ -201,13 +207,14 @@ function render() {
   const q = $('q').value.trim().toLowerCase(), c = $('cat').value, show = $('st').value, s = $('sort').value;
   try { localStorage.setItem('shopFilters', JSON.stringify({cat: c, st: show, sort: s})); } catch (e) {}
   let list = books.filter(b => (show === 'all' || st(b) !== 'sold') && (!c || b.category === c) &&
-    (!q || [b.title, b.author, b.series, b.publisher, b.edition, b.year, b.description].join(' ').toLowerCase().includes(q)));
+    (!q || [b.title, b.author, b.series, b.publisher, b.edition, b.year, b.material, b.category, b.description].join(' ').toLowerCase().includes(q)));
   const num = b => (b.price === '' || b.price == null) ? Infinity : +b.price;
   if (s === 'lo') list.sort((a, b) => num(a) - num(b));
   if (s === 'hi') list.sort((a, b) => (num(b) === Infinity ? -1 : num(b)) - (num(a) === Infinity ? -1 : num(a)));
   if (s === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
   if (s === 'yr') list.sort((a, b) => firstYear(a) - firstYear(b));
-  $('count').textContent = list.length === 1 ? '1 book' : list.length + ' books';
+  $('chips').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.cat === c));
+  $('count').textContent = list.length === 1 ? '1 piece' : list.length + ' pieces';
   $('grid').innerHTML = list.length ? list.map(b => `
     <button class="card" data-id="${esc(b.id)}">
       <div class="cover" style="--c:${safeColor(b.spine)}">${cover(b)}</div>
@@ -217,14 +224,14 @@ function render() {
         <div class="meta">${esc([b.setCount > 1 ? b.setCount + ' volumes' : '', b.edition, b.condition].filter(Boolean).join(' · '))}</div>
         <div class="row"><span class="price">${esc(money(b.price))}</span><span class="tag ${stClass(b)}">${esc(stLabel(b))}</span></div>
       </div>
-    </button>`).join('') : '<div class="empty">No books match. Try a shorter search or another category.</div>';
+    </button>`).join('') : '<div class="empty">Nothing matches. Try a shorter search or another category.</div>';
 }
 
 function open(id) {
   const b = books.find(x => x.id === id); if (!b) return;
   const photos = (b.photos || []).map(safeImg).filter(Boolean);
-  const facts = [['Author', b.author], ['Series', b.series], ['Volumes', b.setCount > 1 ? b.setCount : ''], ['Published', [b.publisher, b.year].filter(Boolean).join(', ')],
-    ['Edition', b.edition], ['Binding', b.binding], ['Dust jacket', b.jacket], ['Condition', b.condition], ['Category', b.category]].filter(f => f[1]);
+  const facts = [['By', b.author], ['Series', b.series], ['Volumes', b.setCount > 1 ? b.setCount : ''], ['Published', [b.publisher, b.year].filter(Boolean).join(', ')],
+    ['Edition', b.edition], ['Binding', b.binding], ['Dust jacket', b.jacket], ['Material', b.material], ['Size', b.size], ['Condition', b.condition], ['Category', b.category]].filter(f => f[1]);
   const subject = encodeURIComponent(`${b.title}${b.author ? ' by ' + b.author : ''} (${b.id})`);
   const pay = /^https:\/\//.test(b.payLink || '') && st(b) === 'available' ? `<a class="btn" href="${esc(b.payLink)}" target="_blank" rel="noopener">Buy now · ${esc(money(b.price))}</a>` : '';
   $('dbody').innerHTML = `<div class="dl">
@@ -236,8 +243,8 @@ function open(id) {
       <div class="price" style="font-size:26px">${esc(money(b.price))}</div>
       <p style="margin:0">${esc(b.description)}</p>
       <dl class="facts">${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>
-      <div class="buy">${pay}${st(b) !== 'sold' ? `<a class="btn ${pay ? 'ghost' : ''}" href="mailto:${esc(S.email)}?subject=${subject}">Ask about this book</a>` : ''}</div>
-      <p class="small">${st(b) === 'sold' ? 'This book has sold. Ask us to look out for another copy: ' : 'Questions? Email '}${esc(S.email)}${S.phone ? ' or call ' + esc(S.phone) : ''}.</p>
+      <div class="buy">${pay}${st(b) !== 'sold' ? `<a class="btn ${pay ? 'ghost' : ''}" href="mailto:${esc(S.email)}?subject=${subject}">Ask about this</a>` : ''}</div>
+      <p class="small">${st(b) === 'sold' ? 'This has sold. Ask us to look out for another: ' : 'Questions? Email '}${esc(S.email)}${S.phone ? ' or call ' + esc(S.phone) : ''}.</p>
     </div></div>`;
   $('dbody').querySelectorAll('.thumbs button').forEach(t => t.onclick = () => {
     $('gmain').innerHTML = `<img src="${esc(photos[+t.dataset.n])}" alt="Photo ${+t.dataset.n + 1} of ${esc(b.title)}">`;
