@@ -1,5 +1,7 @@
 # Menu & Parts Inventory
 
+> Also in this repository: [`bookshop/`](bookshop/README.md), a simple website, catalog editor and pricing guide for selling old books and book series.
+
 Tools for a business whose products are built from smaller parts, so that every sale
 tells you which parts were used and what needs to be bought again. The sample data is a
 **juice bar**: menu items (smoothies, juices, shots) are made from ingredients (apple juice,

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, trustworthy bookseller: specific about edition and condition, never salesy.
+   IDEA: the shop's own shelf. The catalog is drawn as book spines; pull one out to read its card.
+   PICTURE: a full-width oak shelf of spines built from the catalog itself (width = volumes in the set).
+   COLOUR and TYPE: oxblood binding cloth, gilt stamping, paper white; Libre Caslon for titles, Source Sans for facts.
+   LAYOUT: shelf band, then a filterable catalog grid, then how to buy / shipping / returns, footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#16110f);--ink:light-dark(#22191a,#efe7dc);--mute:light-dark(#6c5f5c,#b5a8a0);
+--line:light-dark(#e6dfd6,#3a2f2b);--card:light-dark(#fff,#211917);--ox:#5b1a24;--ox2:light-dark(#5b1a24,#c4848c);
+--gilt:#c99b3c;--oak:#6e4a2c;--ok:light-dark(#2d6a3e,#7fc493);--hold:light-dark(#8a5a00,#e0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--ox2)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{background:var(--ox);color:#f7efe4}
+nav.bar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);max-width:1240px;margin:0 auto}
+.brand{font:700 21px "Libre Caslon Text",Georgia,serif;color:#f7efe4;text-decoration:none}
+.brand b{color:var(--gilt)}
+nav.bar .links{display:flex;flex-wrap:wrap;gap:4px 18px}
+nav.bar .links a{color:#f1dfc9;text-decoration:none;padding:10px 0}
+nav.bar .links a:hover{color:#fff;text-decoration:underline}
+.hero{padding:clamp(20px,3vw,40px) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.hero h1{font-size:clamp(30px,4.2vw,46px);max-width:26ch}
+.hero p{max-width:60ch;color:#ecd9c6;margin:12px 0 0}
+.shelf{position:relative;margin-top:26px;padding:0 max(5vw,16px)}
+.spines{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;scroll-snap-type:x proximity;max-width:1240px;margin:0 auto;padding:18px 4px 0;height:290px}
+.spine{flex:none;scroll-snap-align:start;border:0;cursor:pointer;color:#f5ead8;border-radius:3px 3px 0 0;position:relative;
+ display:flex;align-items:center;justify-content:center;padding:14px 0;font:600 13px "Source Sans 3",sans-serif;
+ background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 18%,rgba(0,0,0,0) 40%,rgba(0,0,0,.28)),var(--c);
+ box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);transition:transform .25s}
+.spine::before,.spine::after{content:"";position:absolute;left:8%;right:8%;height:2px;background:var(--gilt);opacity:.8}
+.spine::before{top:12px}.spine::after{bottom:12px}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);max-height:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+.spine:hover,.spine:focus-visible{transform:translateY(-14px)}
+.spine:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+.spine:first-child{margin-left:auto}.spine:last-child{margin-right:auto}
+.spine.sold{filter:grayscale(.7) brightness(.75)}
+.plank{height:20px;max-width:1240px;margin:0 auto;background:linear-gradient(#8a6040,var(--oak) 45%,#4a301c);box-shadow:0 10px 18px rgba(0,0,0,.35);border-radius:2px}
+.shelfnote{max-width:1240px;margin:10px auto 0;padding-bottom:22px;color:#e2c9b4;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 22px}
+.tools label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.tools .grow{flex:1 1 240px}
+input,select,button{font:inherit;font-size:16px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 12px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+.count{color:var(--mute);font-size:15px;margin:-8px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;color:inherit}
+.card:hover{box-shadow:0 8px 24px rgba(40,10,10,.14)}
+.cover{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:var(--c,#5b1a24);position:relative}
+.cover img{width:100%;height:100%;object-fit:cover}
+.made{width:46%;height:84%;background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.1) 12%,rgba(0,0,0,0) 30%),var(--c);box-shadow:8px 8px 0 rgba(0,0,0,.22);
+ border:2px solid rgba(201,155,60,.7);outline:1px solid rgba(201,155,60,.5);outline-offset:-8px;display:grid;place-items:center;padding:12px;color:#f5ead8;
+ font:700 15px/1.15 "Libre Caslon Text",serif;text-align:center}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(0,0,0,.18))}
+.body{padding:14px 16px 16px;display:grid;gap:4px;flex:1}
+.body h3{font-size:19px}
+.by{color:var(--mute);font-size:15px}
+.meta{font-size:14px;color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+.price{font-weight:700;font-size:20px;white-space:nowrap}
+.tag{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap;border:1px solid currentColor}
+.tag.available{color:var(--ok)}.tag.hold{color:var(--hold)}.tag.sold{color:var(--mute)}
+.empty{padding:40px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px;border-top:1px solid var(--line)}
+.info h2{font-size:24px;margin-bottom:8px;color:var(--ox2)}
+.info p{margin:0;max-width:60ch}
+footer{background:var(--ox);color:#ecd9c6;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
+footer a{color:#fff}
+dialog{border:0;border-radius:14px;padding:0;width:min(920px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(20,8,8,.6)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.gal{background:#2a1d1a;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.gal .main{display:grid;place-items:center;min-height:320px;overflow:hidden}
+.gal .main img{max-width:100%;max-height:70vh;object-fit:contain}
+.gal .main .made{width:52%;height:auto;aspect-ratio:2/3;font-size:20px}
+.thumbs{display:flex;gap:6px;overflow-x:auto;padding:8px}
+.thumbs button{flex:none;width:58px;height:58px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;cursor:pointer;background:none}
+.thumbs button[aria-current=true]{border-color:var(--gilt)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.dtext{padding:24px 26px;display:grid;gap:12px;align-content:start;overflow-y:auto;max-height:92vh}
+.dtext h2{font-size:clamp(24px,3vw,32px)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:15px}
+.facts dt{color:var(--mute)}.facts dd{margin:0}
+.buy{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:8px;border:1px solid var(--ox2);background:var(--ox);color:#fff;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ox2)}
+.close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;cursor:pointer;z-index:2}
+.small{font-size:14px;color:var(--mute)}
+.sample{font-size:13px;color:var(--mute);margin-top:18px}
+@media(max-width:700px){.dl{grid-template-columns:1fr}.gal .main{min-height:240px}.spines{height:230px}.dtext{max-height:none}dialog{overflow-y:auto}}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}.spine:hover,.spine:focus-visible{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <nav class="bar" aria-label="Main">
+    <a class="brand" href="#" id="brand">Bookshop</a>
+    <div class="links"><a href="#catalog">Catalog</a><a href="#buying">How to buy</a><a href="#shipping">Shipping</a><a href="#contact">Contact</a></div>
+  </nav>
+  <div class="hero"><h1 id="tagline">Old books, first editions and complete series.</h1><p id="about"></p></div>
+  <div class="shelf" aria-label="Bookshelf: choose a spine to see the book">
+    <div class="spines" id="spines"></div>
+    <div class="plank"></div>
+    <p class="shelfnote">Pull a book off the shelf to see its photos, edition and condition.</p>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="catalog"><div class="wrap">
+    <h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:18px">The catalog</h2>
+    <div class="tools">
+      <label class="grow">Search<input id="q" type="search" placeholder="Title, author, series, publisher…" autocomplete="off"></label>
+      <label>Category<select id="cat"></select></label>
+      <label>Show<select id="st"><option value="forsale">For sale</option><option value="all">Everything, including sold</option></select></label>
+      <label>Sort<select id="sort"><option value="new">As listed</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="az">Title A–Z</option><option value="yr">Oldest first</option></select></label>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <p class="sample" id="samplenote" hidden>These listings are samples. Replace them in catalog.js or with the catalog editor (admin.html).</p>
+  </div></section>
+
+  <section class="band info" id="buying"><div class="wrap info" style="border:0;padding:0">
+    <div><h2>How to buy</h2><p>Open a book and choose <b>Buy now</b> to pay securely by card. Where there is no Buy button, or to ask a question first, choose <b>Ask about this book</b> and we will reply with photos, a total and a payment link. Each book is one of a kind and is held for you as soon as you ask.</p></div>
+    <div id="shipping"><h2>Shipping</h2><p id="ship"></p></div>
+    <div><h2>Returns</h2><p id="returns"></p></div>
+  </div></section>
+</main>
+
+<footer class="band" id="contact"><div class="wrap">
+  <div><strong id="fname" style="font-family:'Libre Caslon Text',serif;font-size:19px;color:#fff"></strong><div id="floc"></div></div>
+  <div>Email <a id="fmail"></a><br><span id="fphone"></span></div>
+  <div class="small" style="color:#d9bfa8">© <span id="yr"></span> <span id="fname2"></span></div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dtitle"><button class="close" id="dclose" aria-label="Close">×</button><div id="dbody"></div></dialog>
+
+<script src="catalog.js"></script>
+<script>
+{
+const S = window.SHOP || {books: []};
+const books = (S.books || []).map((b, i) => ({...b, _i: i}));
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const cur = S.currency || 'USD';
+const money = n => (n || n === 0) && n !== '' ? new Intl.NumberFormat(undefined, {style: 'currency', currency: cur, maximumFractionDigits: Number(n) % 1 ? 2 : 0}).format(n) : 'Price on request';
+const st = b => (b.status || 'available').toLowerCase();
+const stLabel = b => ({available: 'Available', 'on hold': 'On hold', sold: 'Sold'}[st(b)] || b.status);
+const stClass = b => ({available: 'available', 'on hold': 'hold', sold: 'sold'}[st(b)] || 'hold');
+const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '#5b1a24';
+const safeImg = u => /^(data:image\/(png|jpe?g|webp|gif);|https:\/\/|images\/|\.\/images\/)/i.test(u || '') ? u : '';
+const firstYear = b => parseInt(String(b.year || '').match(/\d{3,4}/)?.[0] || '9999', 10);
+
+// Shop details
+document.title = S.name || 'Bookshop';
+const parts = (S.name || 'Bookshop').split(' ');
+$('brand').innerHTML = esc(parts.slice(0, -1).join(' ')) + ' <b>' + esc(parts.at(-1)) + '</b>';
+$('tagline').textContent = S.tagline || '';
+$('about').textContent = S.about || '';
+$('ship').textContent = S.shipping || 'Ask for a shipping quote.';
+$('returns').textContent = S.returns || 'Ask before buying.';
+$('fname').textContent = $('fname2').textContent = S.name || '';
+$('floc').textContent = S.location || '';
+$('fmail').textContent = S.email || ''; $('fmail').href = 'mailto:' + (S.email || '');
+$('fphone').textContent = S.phone ? 'Phone ' + S.phone : '';
+$('yr').textContent = new Date().getFullYear();
+$('samplenote').hidden = !/example\.com$/.test(S.email || '');
+
+// Shelf of spines
+$('spines').innerHTML = books.map(b => {
+  const vols = Math.max(1, Math.min(14, +b.setCount || 1));
+  const w = vols > 1 ? 30 + vols * 9 : 38 + (b.title.length % 3) * 6;
+  const h = 70 + ((b.title.length * 7 + b._i * 13) % 26);
+  return `<button class="spine ${st(b) === 'sold' ? 'sold' : ''}" style="--c:${safeColor(b.spine)};width:${w}px;height:${h}%" data-id="${esc(b.id)}" title="${esc(b.title)}"><span>${esc(b.title)}</span></button>`;
+}).join('');
+
+// Filters
+const cats = [...new Set(books.map(b => b.category).filter(Boolean))].sort();
+$('cat').innerHTML = '<option value="">All</option>' + cats.map(c => `<option>${esc(c)}</option>`).join('');
+try { const saved = JSON.parse(localStorage.getItem('shopFilters') || '{}'); for (const k of ['cat', 'st', 'sort']) if (saved[k] != null) $(k).value = saved[k]; } catch (e) {}
+
+const cover = (b, big) => {
+  const p = (b.photos || []).map(safeImg).filter(Boolean)[0];
+  return p ? `<img src="${esc(p)}" alt="Photo of ${esc(b.title)}" loading="lazy">`
+           : `<div class="made" style="--c:${safeColor(b.spine)}">${esc(b.title)}</div>`;
+};
+
+function render() {
+  const q = $('q').value.trim().toLowerCase(), c = $('cat').value, show = $('st').value, s = $('sort').value;
+  try { localStorage.setItem('shopFilters', JSON.stringify({cat: c, st: show, sort: s})); } catch (e) {}
+  let list = books.filter(b => (show === 'all' || st(b) !== 'sold') && (!c || b.category === c) &&
+    (!q || [b.title, b.author, b.series, b.publisher, b.edition, b.year, b.description].join(' ').toLowerCase().includes(q)));
+  const num = b => (b.price === '' || b.price == null) ? Infinity : +b.price;
+  if (s === 'lo') list.sort((a, b) => num(a) - num(b));
+  if (s === 'hi') list.sort((a, b) => (num(b) === Infinity ? -1 : num(b)) - (num(a) === Infinity ? -1 : num(a)));
+  if (s === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
+  if (s === 'yr') list.sort((a, b) => firstYear(a) - firstYear(b));
+  $('count').textContent = list.length === 1 ? '1 book' : list.length + ' books';
+  $('grid').innerHTML = list.length ? list.map(b => `
+    <button class="card" data-id="${esc(b.id)}">
+      <div class="cover" style="--c:${safeColor(b.spine)}">${cover(b)}</div>
+      <div class="body">
+        <h3>${esc(b.title)}</h3>
+        <div class="by">${esc(b.author)}${b.year ? ' · ' + esc(b.year) : ''}</div>
+        <div class="meta">${esc([b.setCount > 1 ? b.setCount + ' volumes' : '', b.edition, b.condition].filter(Boolean).join(' · '))}</div>
+        <div class="row"><span class="price">${esc(money(b.price))}</span><span class="tag ${stClass(b)}">${esc(stLabel(b))}</span></div>
+      </div>
+    </button>`).join('') : '<div class="empty">No books match. Try a shorter search or another category.</div>';
+}
+
+function open(id) {
+  const b = books.find(x => x.id === id); if (!b) return;
+  const photos = (b.photos || []).map(safeImg).filter(Boolean);
+  const facts = [['Author', b.author], ['Series', b.series], ['Volumes', b.setCount > 1 ? b.setCount : ''], ['Published', [b.publisher, b.year].filter(Boolean).join(', ')],
+    ['Edition', b.edition], ['Binding', b.binding], ['Dust jacket', b.jacket], ['Condition', b.condition], ['Category', b.category]].filter(f => f[1]);
+  const subject = encodeURIComponent(`${b.title}${b.author ? ' by ' + b.author : ''} (${b.id})`);
+  const pay = /^https:\/\//.test(b.payLink || '') && st(b) === 'available' ? `<a class="btn" href="${esc(b.payLink)}" target="_blank" rel="noopener">Buy now · ${esc(money(b.price))}</a>` : '';
+  $('dbody').innerHTML = `<div class="dl">
+    <div class="gal"><div class="main" id="gmain">${photos.length ? `<img src="${esc(photos[0])}" alt="Photo 1 of ${esc(b.title)}">` : cover(b)}</div>
+      ${photos.length > 1 ? `<div class="thumbs">${photos.map((p, i) => `<button data-n="${i}" aria-current="${i === 0}" aria-label="Photo ${i + 1}"><img src="${esc(p)}" alt=""></button>`).join('')}</div>` : ''}</div>
+    <div class="dtext">
+      <span class="tag ${stClass(b)}" style="justify-self:start">${esc(stLabel(b))}</span>
+      <h2 id="dtitle">${esc(b.title)}</h2>
+      <div class="price" style="font-size:26px">${esc(money(b.price))}</div>
+      <p style="margin:0">${esc(b.description)}</p>
+      <dl class="facts">${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>
+      <div class="buy">${pay}${st(b) !== 'sold' ? `<a class="btn ${pay ? 'ghost' : ''}" href="mailto:${esc(S.email)}?subject=${subject}">Ask about this book</a>` : ''}</div>
+      <p class="small">${st(b) === 'sold' ? 'This book has sold. Ask us to look out for another copy: ' : 'Questions? Email '}${esc(S.email)}${S.phone ? ' or call ' + esc(S.phone) : ''}.</p>
+    </div></div>`;
+  $('dbody').querySelectorAll('.thumbs button').forEach(t => t.onclick = () => {
+    $('gmain').innerHTML = `<img src="${esc(photos[+t.dataset.n])}" alt="Photo ${+t.dataset.n + 1} of ${esc(b.title)}">`;
+    $('dbody').querySelectorAll('.thumbs button').forEach(x => x.setAttribute('aria-current', x === t));
+  });
+  if (!$('dlg').open) $('dlg').showModal();
+  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+}
+function close() { $('dlg').close(); }
+$('dlg').addEventListener('close', () => { if (books.some(b => '#' + b.id === location.hash)) history.replaceState(null, '', location.pathname + location.search); });
+$('dclose').onclick = close;
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) close(); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t) open(t.dataset.id); });
+['q', 'cat', 'st', 'sort'].forEach(id => $(id).addEventListener('input', render));
+const route = () => { const id = location.hash.slice(1); if (books.some(b => b.id === id)) open(id); };
+window.addEventListener('hashchange', route);
+render(); route();
+}
+</script>
+</body>
+</html>

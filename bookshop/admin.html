@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain back-office tool, calm and exact.
+   IDEA: the bookseller's ledger: a list of stock on the left, the open entry on the right.
+   PICTURE: the working form itself, with the price research beside it.
+   COLOUR and TYPE: the shop's oxblood and gilt on paper white; Source Sans throughout, Caslon for the name.
+   LAYOUT: top bar with save/export, two columns (list, editor) that stack on a phone. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#15110f);--ink:light-dark(#22191a,#efe7dc);--mute:light-dark(#6c5f5c,#b5a8a0);
+--line:light-dark(#e2dad0,#3a2f2b);--card:light-dark(#fff,#201816);--ox:#5b1a24;--ox2:light-dark(#5b1a24,#d39aa1);--gilt:#c99b3c;--warn:light-dark(#8a4b00,#e7b866)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+header{background:var(--ox);color:#f6ecdf;padding:12px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font:700 20px "Libre Caslon Text",Georgia,serif;margin:0}
+header .acts{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:inherit;font-size:15px;min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+header button.main{background:var(--gilt);color:#24160a;border-color:var(--gilt)}
+button.pri{background:var(--ox);color:#fff;border-color:var(--ox)}
+button.danger{color:#b3261e}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+.notice{margin:12px max(3vw,14px) 0;padding:10px 14px;border-radius:8px;background:light-dark(#fff4dc,#3a2c12);color:var(--warn);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.notice:empty{display:none}
+.tabs{display:flex;gap:6px;padding:12px max(3vw,14px) 0;flex-wrap:wrap}
+.tabs button[aria-selected=true]{background:var(--ox);color:#fff;border-color:var(--ox)}
+.cols{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:18px;padding:14px max(3vw,14px) 40px;max-width:1400px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;align-self:start;position:sticky;top:76px;max-height:calc(100vh - 96px);display:flex;flex-direction:column;gap:8px}
+.list ul{list-style:none;margin:0;padding:0;overflow-y:auto}
+.list li button{width:100%;text-align:left;border:0;border-radius:8px;padding:8px 10px;min-height:44px;display:grid;font-weight:400;background:none}
+.list li button[aria-current=true]{background:light-dark(#f3e6e3,#3a2226)}
+.list li small{color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:18px}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+legend{font-weight:700;font-size:18px;margin-bottom:8px;color:var(--ox2)}
+label{display:grid;gap:3px;font-size:14px;color:var(--mute)}
+label.wide{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:16px;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.photos{display:flex;flex-wrap:wrap;gap:10px}
+.ph{position:relative;width:110px;height:110px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .pbar{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;background:rgba(0,0,0,.55)}
+.ph .pbar button{min-height:30px;padding:0 8px;border:0;background:none;color:#fff;font-size:14px}
+.drop{width:110px;height:110px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute);cursor:pointer;padding:6px}
+.private{border:1px solid var(--line);border-radius:10px;padding:14px;background:light-dark(#fbf8f2,#1a1412)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);color:var(--ox2);text-decoration:none;font-weight:600;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:4px}
+td{padding:4px;vertical-align:top}
+td select{min-width:110px}
+td input,td select{min-height:38px;padding:6px 8px;font-size:15px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.sum div{border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.sum b{display:block;font-size:22px;white-space:nowrap}
+.sum span{font-size:13px;color:var(--mute)}
+.sum .big{border-color:var(--gilt);background:light-dark(#fdf6e6,#2d2412)}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#24160a;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.list{position:static;max-height:300px}
+ .comps thead{display:none}.comps tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Catalog editor</h1>
+  <div class="acts">
+    <button class="main" id="dlCat">Download catalog.js</button>
+    <button id="cpCat">Copy catalog.js</button>
+    <button id="dlBak">Download private backup</button>
+    <button id="ldBak">Open backup…</button>
+    <button id="dlCsv">Download spreadsheet (CSV)</button>
+    <input type="file" id="bakFile" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div class="notice" id="notice"></div>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tBooks" aria-selected="true">Books</button>
+  <button role="tab" id="tShop" aria-selected="false">Shop details</button>
+</div>
+
+<div class="cols" id="booksView">
+  <aside class="list">
+    <button class="pri" id="add">+ Add a book</button>
+    <input id="find" type="search" placeholder="Find a book…" aria-label="Find a book">
+    <ul id="ul"></ul>
+  </aside>
+  <section class="panel" id="ed"></section>
+</div>
+
+<div class="cols" id="shopView" hidden style="grid-template-columns:minmax(0,820px)">
+  <section class="panel">
+    <fieldset><legend>Shop details (shown on the website)</legend>
+      <label>Shop name<input data-s="name"></label>
+      <label>Email for orders<input data-s="email" type="email"></label>
+      <label>Phone<input data-s="phone"></label>
+      <label>Location line<input data-s="location"></label>
+      <label>Currency (3 letters)<input data-s="currency" maxlength="3"></label>
+      <label class="wide">Tagline (the big heading)<input data-s="tagline"></label>
+      <label class="wide">About the shop<textarea data-s="about"></textarea></label>
+      <label class="wide">Shipping policy<textarea data-s="shipping"></textarea></label>
+      <label class="wide">Returns policy<textarea data-s="returns"></textarea></label>
+    </fieldset>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="catalog.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'bookshopDraft';
+const CONDS = ['Fine', 'Near Fine', 'Very Good', 'Good', 'Fair', 'Poor'];
+// Rough value of each grade relative to Fine, for comparing a sold copy in another condition. Adjust to taste.
+const FACTOR = {'Fine': 1, 'Near Fine': .85, 'Very Good': .65, 'Good': .4, 'Fair': .2, 'Poor': .1};
+const PUBLIC = ['id','title','author','series','setCount','year','publisher','edition','binding','jacket','condition','category','price','status','payLink','description','spine','photos'];
+const SHOPKEYS = ['name','tagline','about','email','phone','location','currency','shipping','returns'];
+
+let data, sel = null;
+const fromFile = JSON.parse(JSON.stringify(window.SHOP || {books: []}));
+try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.books) { data = d; showNotice(`Picked up your unsaved work from ${new Date(d._saved).toLocaleString()}.`, true); } } catch (e) {}
+if (!data) data = fromFile;
+data.books = data.books || [];
+
+function showNotice(msg, offerReset) {
+  $('notice').innerHTML = esc(msg) + (offerReset ? ' <button id="reset">Start again from catalog.js</button>' : '');
+  if (offerReset) $('reset').onclick = () => { data = JSON.parse(JSON.stringify(fromFile)); data.books = data.books || []; sel = null; save(); $('notice').textContent = ''; renderAll(); };
+}
+function save() { data._saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { showNotice('This browser could not keep a draft (photos may be too large). Download a private backup now so nothing is lost.'); } }
+function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 2200); }
+const money = n => isFinite(n) ? new Intl.NumberFormat(undefined, {style: 'currency', currency: data.currency || 'USD', maximumFractionDigits: 0}).format(n) : '—';
+const slug = s => String(s || 'book').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'book';
+const uniqueId = (base, self) => { let id = base, n = 2; while (data.books.some(b => b.id === id && b !== self)) id = base + '-' + n++; return id; };
+const cur = () => data.books.find(b => b.id === sel);
+
+function renderList() {
+  const q = $('find').value.toLowerCase();
+  $('ul').innerHTML = data.books.filter(b => !q || [b.title, b.author, b.series].join(' ').toLowerCase().includes(q)).map(b =>
+    `<li><button data-sel="${esc(b.id)}" aria-current="${b.id === sel}"><span>${esc(b.title || 'Untitled')}</span><small>${esc([b.author, b.price !== '' && b.price != null ? money(+b.price) : 'no price', b.status].filter(Boolean).join(' · '))}</small></button></li>`).join('')
+    || '<li class="hint" style="padding:10px">No books yet. Add your first one.</li>';
+}
+
+const field = (k, label, type = 'text', cls = '') => `<label class="${cls}">${label}<input data-k="${k}" type="${type}" value="${esc(cur()[k])}"${type === 'number' ? ' min="0" step="any"' : ''}></label>`;
+const pick = (k, label, opts) => `<label>${label}<select data-k="${k}">${opts.map(o => `<option ${cur()[k] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+
+function renderEditor() {
+  const b = cur();
+  if (!b) { $('ed').innerHTML = '<p class="hint">Choose a book on the left, or add a new one.</p>'; return; }
+  b.photos = b.photos || []; b.comps = b.comps || [];
+  const q = encodeURIComponent([b.title, b.author].filter(Boolean).join(' '));
+  $('ed').innerHTML = `
+  <fieldset><legend>The book</legend>
+    ${field('title', 'Title', 'text', 'wide')}${field('author', 'Author')}${field('series', 'Series (if part of one)')}
+    ${field('setCount', 'Volumes in this lot', 'number')}${field('year', 'Year(s)')}${field('publisher', 'Publisher')}
+    ${field('edition', 'Edition / printing', 'text', 'wide')}${field('binding', 'Binding')}${field('jacket', 'Dust jacket')}
+    ${pick('condition', 'Condition', CONDS)}${field('category', 'Category')}
+    <label class="wide">Description (flaws included)<textarea data-k="description">${esc(b.description)}</textarea></label>
+  </fieldset>
+  <fieldset><legend>Photos</legend>
+    <div class="photos wide" style="grid-column:1/-1">${b.photos.map((p, i) => `<div class="ph"><img src="${esc(p)}" alt="Photo ${i + 1}"><div class="pbar"><button data-mv="${i}" aria-label="Move earlier">◀</button><button data-rm="${i}" aria-label="Remove photo">✕</button></div></div>`).join('')}
+      <label class="drop" id="drop">Add photos<br>(or drop them here)<input type="file" id="pf" accept="image/*" multiple hidden></label></div>
+    <p class="hint" style="grid-column:1/-1">The first photo is the cover. Show the spine, title page, copyright page (it proves the edition) and every flaw. Photos are shrunk to about 60&nbsp;KB each.</p>
+  </fieldset>
+  <fieldset><legend>Price and sale</legend>
+    ${field('price', 'Price (' + esc(data.currency || 'USD') + ')', 'number')}${pick('status', 'Status', ['available', 'on hold', 'sold'])}
+    ${field('payLink', 'Payment link (Stripe, PayPal or Square)', 'url', 'wide')}
+    <label>Spine colour on the shelf<input data-k="spine" type="color" value="${esc(/^#[0-9a-f]{6}$/i.test(b.spine || '') ? b.spine : '#5b1a24')}"></label>
+    ${field('id', 'Web address name', 'text')}
+  </fieldset>
+  <div class="private"><fieldset><legend>Price research (private: never on the website)</legend>
+    <div class="links" style="grid-column:1/-1">
+      <a target="_blank" rel="noopener" href="https://www.ebay.com/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1">eBay sold listings</a>
+      <a target="_blank" rel="noopener" href="https://www.abebooks.com/servlet/SearchResults?an=${encodeURIComponent(b.author || '')}&tn=${encodeURIComponent(b.title || '')}">AbeBooks</a>
+      <a target="_blank" rel="noopener" href="https://www.bookfinder.com/search/?keywords=${q}">BookFinder</a>
+      <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+first+edition+identification+points">How to spot the first edition</a>
+    </div>
+    <p class="hint" style="grid-column:1/-1">Add what similar copies actually sold for, including shipping. Sold prices count fully; asking prices on unsold listings count at 75%, because many never sell at that price.</p>
+    <div style="grid-column:1/-1;overflow-x:auto"><table class="comps"><thead><tr><th>Where</th><th>Sold or asking</th><th class="num">Price</th><th>Their condition</th><th>Notes / link</th><th></th></tr></thead><tbody>
+      ${b.comps.map((c, i) => `<tr>
+        <td><input data-c="${i}" data-f="src" value="${esc(c.src)}" placeholder="eBay, AbeBooks…" aria-label="Where"></td>
+        <td><select data-c="${i}" data-f="type" aria-label="Sold or asking">${['sold', 'asking'].map(o => `<option ${c.type === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+        <td><input data-c="${i}" data-f="price" type="number" min="0" step="any" value="${esc(c.price)}" aria-label="Price"></td>
+        <td><select data-c="${i}" data-f="cond" aria-label="Their condition">${CONDS.map(o => `<option ${c.cond === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+        <td><input data-c="${i}" data-f="note" value="${esc(c.note)}" placeholder="jacket? signed? link" aria-label="Notes"></td>
+        <td><button class="danger" data-crm="${i}" aria-label="Remove">✕</button></td></tr>`).join('')}
+    </tbody></table><button id="addComp" style="margin-top:8px">+ Add a comparable sale</button></div>
+    <div class="sum" id="sum" style="grid-column:1/-1"></div>
+    ${field('cost', 'What you paid', 'number')}${field('fees', 'Selling fees %', 'number')}
+    <label class="wide">Private notes<textarea data-k="notes" placeholder="Where it came from, what to check, who asked about it">${esc(b.notes)}</textarea></label>
+  </fieldset></div>
+  <div class="foot"><button class="danger" id="del">Delete this book</button><button id="dup">Duplicate as new</button></div>`;
+  renderSum();
+}
+
+function suggestion(b) {
+  const mine = FACTOR[b.condition] ?? .65;
+  const vals = (b.comps || []).filter(c => +c.price > 0).map(c => +c.price * (c.type === 'asking' ? .75 : 1) * mine / (FACTOR[c.cond] ?? .65)).sort((x, y) => x - y);
+  if (!vals.length) return null;
+  const mid = vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2;
+  return {n: vals.length, lo: vals[0], hi: vals.at(-1), mid};
+}
+function renderSum() {
+  const b = cur(); if (!b || !$('sum')) return;
+  const s = suggestion(b), fees = isFinite(+b.fees) && b.fees !== '' && b.fees != null ? +b.fees : 3;
+  const price = b.price === '' || b.price == null ? NaN : +b.price;
+  const keep = price * (1 - fees / 100) - (+b.cost || 0);
+  $('sum').innerHTML = s ? `
+    <div><span>Lowest, adjusted</span><b>${money(s.lo)}</b></div>
+    <div class="big"><span>Suggested (middle of ${s.n})</span><b>${money(s.mid)}</b><button id="useS" style="margin-top:6px">Use this price</button></div>
+    <div><span>Highest, adjusted</span><b>${money(s.hi)}</b></div>
+    <div><span>You keep at ${money(price)}</span><b>${money(keep)}</b></div>`
+    : `<p class="hint">Add at least one comparable sale to see a suggested price.${isFinite(price) ? ' At ' + money(price) + ' you keep ' + money(keep) + ' after fees and what you paid.' : ''}</p>`;
+  if ($('useS')) $('useS').onclick = () => { b.price = Math.round(s.mid / 5) * 5; save(); renderEditor(); renderList(); toast('Price set to ' + money(b.price)); };
+}
+
+function resize(file) {
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', .76)); };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(); };
+    img.src = url;
+  });
+}
+async function addPhotos(files) {
+  const b = cur();
+  for (const f of files) { if (!f.type.startsWith('image/')) continue; try { b.photos.push(await resize(f)); } catch (e) { toast('Could not read ' + f.name); } }
+  save(); renderEditor();
+}
+
+// Events
+$('ed').addEventListener('input', e => {
+  const b = cur(), t = e.target; if (!b) return;
+  if (t.dataset.k) {
+    let v = t.value;
+    if (t.dataset.k === 'id') { const nid = uniqueId(slug(v), b); b.id = nid; sel = nid; }
+    else b[t.dataset.k] = (t.type === 'number' && v !== '') ? +v : v;
+    if (t.dataset.k === 'title' && b._autoId) { b.id = uniqueId(slug(b.title), b); sel = b.id; }
+    if (t.dataset.k === 'id') b._autoId = false;
+  }
+  if (t.dataset.c) { const c = b.comps[+t.dataset.c]; c[t.dataset.f] = t.dataset.f === 'price' ? (t.value === '' ? '' : +t.value) : t.value; }
+  save(); renderList(); renderSum();
+});
+$('ed').addEventListener('click', e => {
+  const b = cur(), t = e.target.closest('button'); if (!b || !t) return;
+  if (t.dataset.rm) { b.photos.splice(+t.dataset.rm, 1); }
+  else if (t.dataset.mv) { const i = +t.dataset.mv; if (i > 0) [b.photos[i - 1], b.photos[i]] = [b.photos[i], b.photos[i - 1]]; }
+  else if (t.dataset.crm) { b.comps.splice(+t.dataset.crm, 1); }
+  else if (t.id === 'addComp') { b.comps.push({src: '', type: 'sold', price: '', cond: b.condition || 'Very Good', note: ''}); }
+  else if (t.id === 'dup') { const c = JSON.parse(JSON.stringify(b)); c.id = uniqueId(b.id + '-copy'); c.status = 'available'; c._autoId = true; data.books.splice(data.books.indexOf(b) + 1, 0, c); sel = c.id; }
+  else if (t.id === 'del') {
+    if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = 'Press again to delete'; return; }
+    const i = data.books.indexOf(b); data.books.splice(i, 1); sel = data.books[Math.min(i, data.books.length - 1)]?.id || null; toast('Deleted');
+  } else return;
+  save(); renderAll();
+});
+$('ed').addEventListener('change', e => { if (e.target.id === 'pf') addPhotos(e.target.files); });
+$('ed').addEventListener('dragover', e => { if (e.target.closest('#drop')) e.preventDefault(); });
+$('ed').addEventListener('drop', e => { if (e.target.closest('#drop')) { e.preventDefault(); addPhotos(e.dataTransfer.files); } });
+$('ul').addEventListener('click', e => { const t = e.target.closest('[data-sel]'); if (t) { sel = t.dataset.sel; renderAll(); } });
+$('find').addEventListener('input', renderList);
+$('add').onclick = () => { const id = uniqueId('new-book'); data.books.unshift({id, _autoId: true, title: '', author: '', condition: 'Very Good', status: 'available', price: '', spine: '#5b1a24', photos: [], comps: []}); sel = id; save(); renderAll(); document.querySelector('[data-k=title]').focus(); };
+
+// Shop details
+document.querySelectorAll('[data-s]').forEach(i => { i.value = data[i.dataset.s] || ''; i.addEventListener('input', () => { data[i.dataset.s] = i.value; save(); }); });
+const tab = shop => { $('booksView').hidden = shop; $('shopView').hidden = !shop; $('tBooks').setAttribute('aria-selected', !shop); $('tShop').setAttribute('aria-selected', shop); };
+$('tBooks').onclick = () => tab(false); $('tShop').onclick = () => tab(true);
+
+// Export
+function catalogJs() {
+  const pub = {}; SHOPKEYS.forEach(k => pub[k] = data[k] || '');
+  pub.books = data.books.filter(b => b.title).map(b => { const o = {}; PUBLIC.forEach(k => { if (b[k] !== undefined && b[k] !== '') o[k] = b[k]; }); return o; });
+  return '/* The shop\'s public catalog, made with admin.html on ' + new Date().toLocaleDateString() + '.\n   Everything here is shown on the website. Costs, research and notes are only in the private backup. */\nwindow.SHOP = ' + JSON.stringify(pub, null, 2) + ';\n';
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const stamp = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+$('dlCat').onclick = () => { download('catalog.js', catalogJs(), 'text/javascript'); toast('Saved catalog.js: put it in the website folder, replacing the old one'); };
+$('cpCat').onclick = async () => { try { await navigator.clipboard.writeText(catalogJs()); toast('Copied'); } catch (e) { toast('This browser blocked copying. Use Download instead.'); } };
+$('dlBak').onclick = () => download('bookshop-backup-' + stamp() + '.json', JSON.stringify(data), 'application/json');
+$('ldBak').onclick = () => $('bakFile').click();
+$('bakFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.books)) throw 0; data = d; sel = null; save();
+    document.querySelectorAll('[data-s]').forEach(i => i.value = data[i.dataset.s] || ''); renderAll(); toast('Opened ' + f.name);
+  } catch (err) { toast('That file is not a bookshop backup'); }
+  e.target.value = '';
+};
+$('dlCsv').onclick = () => {
+  const cols = ['id','title','author','series','setCount','year','publisher','edition','binding','jacket','condition','category','price','status','cost','notes'];
+  const cell = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  download('bookshop-inventory-' + stamp() + '.csv', [cols.join(','), ...data.books.map(b => cols.map(c => cell(b[c])).join(','))].join('\n'), 'text/csv');
+};
+
+function renderAll() { if (sel && !cur()) sel = null; if (!sel && data.books[0]) sel = data.books[0].id; renderList(); renderEditor(); }
+renderAll();
+}
+</script>
+</body>
+</html>
