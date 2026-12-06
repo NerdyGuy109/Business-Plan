@@ -68,6 +68,33 @@ first editions than for common books, so trust real sales of copies in your own 
   common ones as a lot.
 - The **first volume** and the **last** (often printed in the smallest numbers) tend to carry the value.
 
+## Jane Austen and Charles Dickens
+
+Austen and Dickens sets are very common, and their value depends almost entirely on **which edition
+and binding** a set is. The same title can be worth a few dollars or tens of thousands. Find these on
+the title page and copyright page of each volume: **publisher, city, date, edition name** (often printed
+on the title page or spine, such as "Gadshill Edition"), **illustrator**, **number of volumes** and any
+**limitation notice** ("This edition is limited to … copies, of which this is number …"). Also check for
+a **binder's stamp**, usually small gilt lettering on the inside front cover's edge or at the foot of the
+first free endpaper.
+
+| What you may have | How to recognise it | Rough guide to value |
+|---|---|---|
+| **True first editions** (Austen 1811–1818; Dickens 1836–1870 in monthly parts or first book form) | Austen's novels were first published anonymously ("By the Author of…"), by Egerton or John Murray. Dickens: Chapman & Hall or Bradbury & Evans, dated in the year of first publication. | Thousands to six figures. **Get a specialist appraisal before pricing or listing.** |
+| **Gadshill Edition of Dickens** | Chapman & Hall, London, 1897–1908, 34 or 36 volumes, "Gadshill Edition" on the title page. | Complete sets have sold at auction for about $1,250 (Hindman, 2022) and £2,805 (Bonhams, 2019). Condition and binding drive the difference. |
+| **The "Peacock" Pride and Prejudice** | George Allen, London, 1894, illustrated by Hugh Thomson, with a gilt peacock on the green cloth cover. | One sold for £2,560 (Bonhams, 2025). Worn copies with split joints are estimated far lower (£150–200). A large-paper issue of 275 copies also exists. |
+| **Other illustrated Victorian/Edwardian editions** (Hugh Thomson or C. E. Brock Austen from Macmillan or Dent; Chapman & Hall's Dickens sets) | 1890s–1910s, pictorial or gilt cloth, illustrator named on the title page. | Hundreds for good matched sets; less for odd volumes. Check sold prices for that exact edition. |
+| **Fine leather bindings** | Signed binders: Riviere, Sangorski & Sutcliffe, Zaehnsdorf, Bayntun, Sotheran. | Often worth more for the binding than the text, sometimes thousands for a fine set. |
+| **Modern collectors' editions** (Easton Press, Franklin Library, Folio Society, Heritage Press) | 1970s–present, publisher named on the spine or title page. | Easton Press volumes are usually *listed* at about $40–100 each, and a 6-volume Easton Austen set has been listed at $599. These are asking prices, so check eBay sold prices. |
+| **Mass-market cloth sets** (cheap American subscription sets, book-club sets) | Plain uniform cloth, no illustrator or edition named, thin paper. | Often decorative value only. Usually sold as a lot. |
+
+Sources for the figures above (checked December 2026): [Bonhams, Gadshill 2019](https://www.bonhams.com/auction/25356/lot/252/dickens-charles-the-works-34-vol-gadshill-edition-chapman-and-hall-1897),
+[Hindman, Gadshill 2022](https://hindmanauctions.com/auctions/1022-Fine-Printed-Books-Manuscripts/lot/154),
+[Bonhams, Peacock 2025](https://www.bonhams.com/auction/30728/lot/174/austen-jane-pride-and-prejudice-with-illustrations-by-hugh-thomson-george-allen-1894),
+[Gorringes, Peacock estimate](https://auction.gorringes.co.uk/auction-lot-detail/191222/364),
+[Very Fine Books, Easton Austen listing](https://veryfinebooks.com/easton-press-the-collected-works-of-jane-austen-leather-bound-6-vol-complete-matched-set-sealed/).
+Auction prices include the buyer's premium; a seller receives less after fees.
+
 ## 5. Choose the price and the place
 
 - Price at or a little above recent sold prices on your own site; buyers can see eBay too.
