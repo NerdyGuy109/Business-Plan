@@ -107,6 +107,7 @@ td input,td select{min-height:38px;padding:6px 8px;font-size:15px}
       <label>Phone<input data-s="phone"></label>
       <label>Location line<input data-s="location"></label>
       <label>Currency (3 letters)<input data-s="currency" maxlength="3"></label>
+      <label>Colour scheme<select data-s="palette"><option value="mono">Black, white and grey</option><option value="library">Library: green, brass and parchment</option><option value="oxblood">Oxblood and gilt</option></select></label>
       <label class="wide">Tagline (the big heading)<input data-s="tagline"></label>
       <label class="wide">About the shop<textarea data-s="about"></textarea></label>
       <label class="wide">Shipping policy<textarea data-s="shipping"></textarea></label>
@@ -126,7 +127,7 @@ const CONDS = ['Fine', 'Near Fine', 'Very Good', 'Good', 'Fair', 'Poor'];
 // Rough value of each grade relative to Fine, for comparing a sold copy in another condition. Adjust to taste.
 const FACTOR = {'Fine': 1, 'Near Fine': .85, 'Very Good': .65, 'Good': .4, 'Fair': .2, 'Poor': .1};
 const PUBLIC = ['id','title','author','series','setCount','year','publisher','edition','binding','jacket','material','size','condition','category','price','status','payLink','description','spine','photos'];
-const SHOPKEYS = ['name','tagline','about','email','phone','location','currency','shipping','returns'];
+const SHOPKEYS = ['palette','name','tagline','about','email','phone','location','currency','shipping','returns'];
 
 let data, sel = null;
 const fromFile = JSON.parse(JSON.stringify(window.SHOP || {books: []}));
@@ -277,13 +278,13 @@ $('find').addEventListener('input', renderList);
 $('add').onclick = () => { const id = uniqueId('new-item'); data.books.unshift({id, _autoId: true, title: '', author: '', condition: 'Very Good', status: 'available', price: '', spine: '#5b1a24', photos: [], comps: []}); sel = id; save(); renderAll(); document.querySelector('[data-k=title]').focus(); };
 
 // Shop details
-document.querySelectorAll('[data-s]').forEach(i => { i.value = data[i.dataset.s] || ''; i.addEventListener('input', () => { data[i.dataset.s] = i.value; save(); }); });
+document.querySelectorAll('[data-s]').forEach(i => { i.value = data[i.dataset.s] || (i.tagName === 'SELECT' ? i.options[0].value : ''); i.addEventListener('input', () => { data[i.dataset.s] = i.value; save(); }); });
 const tab = shop => { $('booksView').hidden = shop; $('shopView').hidden = !shop; $('tBooks').setAttribute('aria-selected', !shop); $('tShop').setAttribute('aria-selected', shop); };
 $('tBooks').onclick = () => tab(false); $('tShop').onclick = () => tab(true);
 
 // Export
 function catalogJs() {
-  const pub = {}; SHOPKEYS.forEach(k => pub[k] = data[k] || '');
+  const pub = {}; SHOPKEYS.forEach(k => pub[k] = data[k] || ''); pub.palette = data.palette || 'mono';
   pub.books = data.books.filter(b => b.title).map(b => { const o = {}; PUBLIC.forEach(k => { if (b[k] !== undefined && b[k] !== '') o[k] = b[k]; }); return o; });
   return '/* The shop\'s public catalog, made with admin.html on ' + new Date().toLocaleDateString() + '.\n   Everything here is shown on the website. Costs, research and notes are only in the private backup. */\nwindow.SHOP = ' + JSON.stringify(pub, null, 2) + ';\n';
 }
@@ -299,7 +300,7 @@ $('ldBak').onclick = () => $('bakFile').click();
 $('bakFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.books)) throw 0; data = d; sel = null; save();
-    document.querySelectorAll('[data-s]').forEach(i => i.value = data[i.dataset.s] || ''); renderAll(); toast('Opened ' + f.name);
+    document.querySelectorAll('[data-s]').forEach(i => i.value = data[i.dataset.s] || (i.tagName === 'SELECT' ? i.options[0].value : '')); renderAll(); toast('Opened ' + f.name);
   } catch (err) { toast('That file is not a bookshop backup'); }
   e.target.value = '';
 };

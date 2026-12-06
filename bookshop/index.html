@@ -15,7 +15,18 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfaf6,#16110f);--ink:light-dark(#22191a,#efe7dc);--mute:light-dark(#6c5f5c,#b5a8a0);
 --line:light-dark(#e6dfd6,#3a2f2b);--card:light-dark(#fff,#211917);--ox:#5b1a24;--ox2:light-dark(#5b1a24,#c4848c);
---gilt:#c99b3c;--oak:#6e4a2c;--ok:light-dark(#2d6a3e,#7fc493);--hold:light-dark(#8a5a00,#e0b45a)}
+--gilt:#c99b3c;--giltA:rgba(201,155,60,.75);--oak:#6e4a2c;--oak1:#8a6040;--oak3:#4a301c;--gal:#2a1d1a;--on:#f7efe4;--on2:#ecd9c6;
+--ok:light-dark(#2d6a3e,#7fc493);--hold:light-dark(#8a5a00,#e0b45a)}
+/* Colour schemes, chosen by the owner in the catalog editor ("palette" in catalog.js). Default: oxblood and gilt. */
+:root[data-palette=mono]{--bg:light-dark(#fff,#181818);--ink:light-dark(#111,#ededed);--mute:light-dark(#5e5e5e,#a6a6a6);--line:light-dark(#e2e2e2,#333);
+ --card:light-dark(#fff,#1b1b1b);--ox:#0b0b0b;--ox2:light-dark(#111,#e6e6e6);--gilt:#c4c4c4;--giltA:rgba(255,255,255,.55);--oak:#3a3a3a;--oak1:#5a5a5a;--oak3:#1e1e1e;
+ --gal:#1a1a1a;--on:#f4f4f4;--on2:#c2c2c2;--ok:var(--ink);--hold:var(--mute)}
+:root[data-palette=mono] .spine,:root[data-palette=mono] .made,:root[data-palette=mono] .cover:not(:has(img)){filter:grayscale(1)}
+:root[data-palette=mono] .cover:not(:has(img)) .made{filter:none}
+:root[data-palette=mono] header.top,:root[data-palette=mono] footer{border-block:1px solid var(--line)}
+:root[data-palette=mono] .spine.sold{filter:grayscale(1) brightness(.6)}
+:root[data-palette=library]{--bg:light-dark(#f6f0e2,#131915);--ink:light-dark(#231d16,#ede4d0);--mute:light-dark(#6b604f,#b0a690);--line:light-dark(#e0d5bd,#2e3832);
+ --card:light-dark(#fffaf0,#1a221d);--ox:#1f3a2b;--ox2:light-dark(#1f3a2b,#9cc2a8);--gilt:#c19a4b;--giltA:rgba(193,154,75,.8);--gal:#1c2620;--on:#f3ead6;--on2:#d3c7a8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -23,16 +34,16 @@ h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.1;text-wrap
 a{color:var(--ox2)}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header.top{background:var(--ox);color:#f7efe4}
+header.top{background:var(--ox);color:var(--on)}
 nav.bar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);max-width:1240px;margin:0 auto}
-.brand{font:700 21px "Libre Caslon Text",Georgia,serif;color:#f7efe4;text-decoration:none}
+.brand{font:700 21px "Libre Caslon Text",Georgia,serif;color:var(--on);text-decoration:none}
 .brand b{color:var(--gilt)}
 nav.bar .links{display:flex;flex-wrap:wrap;gap:4px 18px}
-nav.bar .links a{color:#f1dfc9;text-decoration:none;padding:10px 0}
+nav.bar .links a{color:var(--on2);text-decoration:none;padding:10px 0}
 nav.bar .links a:hover{color:#fff;text-decoration:underline}
 .hero{padding:clamp(20px,3vw,40px) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
 .hero h1{font-size:clamp(30px,4.2vw,46px);max-width:26ch}
-.hero p{max-width:60ch;color:#ecd9c6;margin:12px 0 0}
+.hero p{max-width:60ch;color:var(--on2);margin:12px 0 0}
 .shelf{position:relative;margin-top:26px;padding:0 max(5vw,16px)}
 .spines{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;scroll-snap-type:x proximity;max-width:1240px;margin:0 auto;padding:18px 4px 0;height:290px}
 .spine{flex:none;scroll-snap-align:start;border:0;cursor:pointer;color:#f5ead8;border-radius:3px 3px 0 0;position:relative;
@@ -46,11 +57,11 @@ nav.bar .links a:hover{color:#fff;text-decoration:underline}
 .spine:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
 .spine:first-child{margin-left:auto}.spine:last-child{margin-right:auto}
 .spine.sold{filter:grayscale(.7) brightness(.75)}
-.plank{height:20px;max-width:1240px;margin:0 auto;background:linear-gradient(#8a6040,var(--oak) 45%,#4a301c);box-shadow:0 10px 18px rgba(0,0,0,.35);border-radius:2px}
+.plank{height:20px;max-width:1240px;margin:0 auto;background:linear-gradient(var(--oak1),var(--oak) 45%,var(--oak3));box-shadow:0 10px 18px rgba(0,0,0,.35);border-radius:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(201,155,60,.75);background:transparent;color:#f7efe4;font-weight:600;cursor:pointer}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--giltA);background:transparent;color:var(--on);font-weight:600;cursor:pointer}
 .chips button:hover,.chips button[aria-pressed=true]{background:var(--gilt);color:#24160a;border-color:var(--gilt)}
-.shelfnote{max-width:1240px;margin:10px auto 0;padding-bottom:22px;color:#e2c9b4;font-size:14px}
+.shelfnote{max-width:1240px;margin:10px auto 0;padding-bottom:22px;color:var(--on2);font-size:14px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 22px}
 .tools label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .tools .grow{flex:1 1 240px}
@@ -79,13 +90,14 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px;border-top:1px solid var(--line)}
 .info h2{font-size:24px;margin-bottom:8px;color:var(--ox2)}
 .info p{margin:0;max-width:60ch}
-footer{background:var(--ox);color:#ecd9c6;font-size:15px}
+footer{background:var(--ox);color:var(--on2);font-size:15px}
+footer .small{color:var(--on2)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
 footer a{color:#fff}
 dialog{border:0;border-radius:14px;padding:0;width:min(920px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
-dialog::backdrop{background:rgba(20,8,8,.6)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
 .dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
-.gal{background:#2a1d1a;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.gal{background:var(--gal);display:grid;grid-template-rows:minmax(0,1fr) auto}
 .gal .main{display:grid;place-items:center;min-height:320px;overflow:hidden}
 .gal .main img{max-width:100%;max-height:70vh;object-fit:contain}
 .gal .main .made{width:52%;height:auto;aspect-ratio:2/3;font-size:20px}
@@ -146,7 +158,7 @@ dialog::backdrop{background:rgba(20,8,8,.6)}
 <footer class="band" id="contact"><div class="wrap">
   <div><strong id="fname" style="font-family:'Libre Caslon Text',serif;font-size:19px;color:#fff"></strong><div id="floc"></div></div>
   <div>Email <a id="fmail"></a><br><span id="fphone"></span></div>
-  <div class="small" style="color:#d9bfa8">© <span id="yr"></span> <span id="fname2"></span></div>
+  <div class="small">© <span id="yr"></span> <span id="fname2"></span></div>
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="dtitle"><button class="close" id="dclose" aria-label="Close">×</button><div id="dbody"></div></dialog>
@@ -169,6 +181,7 @@ const firstYear = b => parseInt(String(b.year || '').match(/\d{3,4}/)?.[0] || '9
 
 // Shop details
 document.title = S.name || 'Shop';
+if (['mono', 'library', 'oxblood'].includes(S.palette)) document.documentElement.dataset.palette = S.palette;
 const parts = (S.name || 'Shop').split(' ');
 $('brand').innerHTML = esc(parts.slice(0, -1).join(' ')) + ' <b>' + esc(parts.at(-1)) + '</b>';
 $('tagline').textContent = S.tagline || '';
@@ -220,7 +233,7 @@ function render() {
       <div class="cover" style="--c:${safeColor(b.spine)}">${cover(b)}</div>
       <div class="body">
         <h3>${esc(b.title)}</h3>
-        <div class="by">${esc(b.author)}${b.year ? ' · ' + esc(b.year) : ''}</div>
+        <div class="by">${esc([b.author, b.year].filter(Boolean).join(' · '))}</div>
         <div class="meta">${esc([b.setCount > 1 ? b.setCount + ' volumes' : '', b.edition, b.condition].filter(Boolean).join(' · '))}</div>
         <div class="row"><span class="price">${esc(money(b.price))}</span><span class="tag ${stClass(b)}">${esc(stLabel(b))}</span></div>
       </div>
@@ -230,7 +243,7 @@ function render() {
 function open(id) {
   const b = books.find(x => x.id === id); if (!b) return;
   const photos = (b.photos || []).map(safeImg).filter(Boolean);
-  const facts = [['By', b.author], ['Series', b.series], ['Volumes', b.setCount > 1 ? b.setCount : ''], ['Published', [b.publisher, b.year].filter(Boolean).join(', ')],
+  const facts = [['By', b.author], ['Series', b.series], ['Volumes', b.setCount > 1 ? b.setCount : ''], [b.publisher ? 'Published' : 'Date', [b.publisher, b.year].filter(Boolean).join(', ')],
     ['Edition', b.edition], ['Binding', b.binding], ['Dust jacket', b.jacket], ['Material', b.material], ['Size', b.size], ['Condition', b.condition], ['Category', b.category]].filter(f => f[1]);
   const subject = encodeURIComponent(`${b.title}${b.author ? ' by ' + b.author : ''} (${b.id})`);
   const pay = /^https:\/\//.test(b.payLink || '') && st(b) === 'available' ? `<a class="btn" href="${esc(b.payLink)}" target="_blank" rel="noopener">Buy now · ${esc(money(b.price))}</a>` : '';

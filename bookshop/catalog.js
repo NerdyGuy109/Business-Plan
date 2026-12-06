@@ -4,6 +4,7 @@
    The pieces below are SAMPLE listings with made-up descriptions and prices: replace them.
    The email, phone and policies are placeholders too. */
 window.SHOP = {
+  "palette": "mono",
   "name": "Vintage, Old, Cool",
   "tagline": "Curiosities, militaria, books and prints, homewares and ephemera.",
   "about": "Old and interesting things, each one photographed as it is and described honestly, flaws included.",
